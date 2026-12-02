@@ -1,5 +1,7 @@
 # 🌊 Ask Atlantic
 
+**🔗 [Open the live app](https://tobeumunna.github.io/atlantic-practice-project/)**
+
 A chat assistant for **Atlantic Coast Tours**, a (practice) tour company on Ireland's Wild Atlantic Way. Customers ask questions in plain English about tours, prices, dates and places left. Every answer is based on the live tour catalogue, which is fetched fresh for each question.
 
 The whole app is one file, `index.html`, with no build step or dependencies.
@@ -28,7 +30,7 @@ Both URLs are set at the top of the `<script>` in `index.html`.
 
 ## Run it
 
-Open `index.html` in a modern browser. For the live data to load:
+Use the [live app](https://tobeumunna.github.io/atlantic-practice-project/), or open `index.html` in a modern browser. For the live data to load:
 
 - the Google Sheet must be shared as **Anyone with the link can view**, and
 - the backend at `BRAIN_URL` must be online and allow requests from the page's address (CORS).
