@@ -416,7 +416,7 @@
 <script>
 /* ================= Config ================= */
 const CSV_URL = "https://docs.google.com/spreadsheets/d/1balBGf8QhZ5dc-RCCAPt2kcrcf6m_YRh0HL_r8bBtJw/export?format=csv";
-const BRAIN_URL = "https://luas-class.kluxy.app/chat";
+const BRAIN_URL = "https://riverwatch.umunna-tobe.workers.dev/chat";
 const SYSTEM =
   "You are Ask Atlantic, the customer assistant for Atlantic Coast Tours. Answer only from the live data you are given. " +
   "Quote exact prices in euro and slots left. If something is not in the data, say so. " +
@@ -675,19 +675,24 @@ async function postBrain(messages) {
     res = await fetch(BRAIN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ system: SYSTEM, messages })
+      body: JSON.stringify({ messages: [{ role: "system", content: SYSTEM }, ...messages] })
     });
   } catch (e) { throw new Error("Could not reach the assistant (" + e.message + ")."); }
   const raw = await res.text();
   let data = null; try { data = JSON.parse(raw); } catch {}
   if (!res.ok) {
-    const d = (data && (data.error || data.message)) || raw.slice(0, 200) || res.statusText;
+    if (res.status === 429) {
+      const err = new Error("The free AI allowance is busy right now. Please try again in a minute.");
+      err.status = 429; throw err;
+    }
+    const d = (data && (data.error?.message || data.error || data.message)) || raw.slice(0, 200) || res.statusText;
     const err = new Error("Assistant returned HTTP " + res.status + ": " + (typeof d === "string" ? d : JSON.stringify(d)));
     err.status = res.status; throw err;
   }
   if (!data) throw new Error("Assistant sent a response that isn't valid JSON.");
-  if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error('Assistant response had no "reply" field.');
-  return data.reply;
+  const reply = data.choices?.[0]?.message?.content;
+  if (typeof reply !== "string" || !reply.trim()) throw new Error("The assistant sent an empty reply. Please try again.");
+  return reply;
 }
 
 async function askBrain(csv, prof, question) {
