@@ -24,7 +24,7 @@ Google Sheet (CSV) ──► browser parses + profiles the data ──► AI bac
 ```
 
 1. **Catalogue:** `CSV_URL` points to a Google Sheet exported as CSV. The app detects the columns from their headers (name, price, slots/places left, capacity, date, location, duration), so the sheet layout can vary.
-2. **Assistant:** `BRAIN_URL` is a POST endpoint that receives `{ system, messages }` and returns `{ reply }`. The system prompt tells it to answer only from the live data, quote exact prices in euro, never invent tours or availability and never promise a booking.
+2. **Assistant:** `BRAIN_URL` points to the River Watch Cloudflare Worker relay. The page sends `{ messages }` (system prompt first) and the Worker adds the Groq key, which is stored only as an encrypted Cloudflare secret, never in this repository or the page. The Worker only accepts requests from this site. The system prompt tells it to answer only from the live data, quote exact prices in euro, never invent tours or availability and never promise a booking.
 
 Both URLs are set at the top of the `<script>` in `index.html`.
 
@@ -33,7 +33,7 @@ Both URLs are set at the top of the `<script>` in `index.html`.
 Use the [live app](https://tobeumunna.github.io/atlantic-practice-project/), or open `index.html` in a modern browser. For the live data to load:
 
 - the Google Sheet must be shared as **Anyone with the link can view**, and
-- the backend at `BRAIN_URL` must be online and allow requests from the page's address (CORS).
+- the River Watch relay at `BRAIN_URL` must be online. It only accepts requests from tobeumunna.github.io, so the chat won't work from a file opened locally.
 
 If either is unavailable, the status pill shows **Catalogue offline** and the chat shows a clear error message.
 
